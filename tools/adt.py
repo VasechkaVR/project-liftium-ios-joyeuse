@@ -8,6 +8,7 @@ ADT layout: node = {u32 nprops, u32 nchildren, props..., children...};
 prop = {char name[32], u32 size (bit31 = placeholder flag), value padded to 4}.
 """
 
+import os
 import struct
 import subprocess
 import sys
@@ -43,8 +44,10 @@ def im4p_payload(buf):
     }
     payload = items[3][1]
     if payload[:4] == b"bvx2":
+        # Apple ships lzfse with Xcode; allow an explicit path for Linux hosts.
+        decoder = os.environ.get("LZFSE", "lzfse")
         payload = subprocess.run(
-            ["lzfse", "-decode"], input=payload, capture_output=True, check=True
+            [decoder, "-decode"], input=payload, capture_output=True, check=True
         ).stdout
     return payload, info
 

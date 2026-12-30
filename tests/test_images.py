@@ -241,6 +241,16 @@ class Images(unittest.TestCase):
         good = subprocess.check_output(["bash", script, "good"], text=True).strip()
         wifi = subprocess.check_output(["bash", script, "wifi"], text=True).strip()
         self.assertEqual(wifi, good + " modem=1 wifi=1")
+        ufs = subprocess.check_output(["bash", script, "ufs"], text=True).strip()
+        self.assertIn("rd=ufsroot0", ufs)
+        self.assertIn("ufsroot=userdata", ufs)
+        self.assertIn("rd=ufsroot0", good.split())
+        self.assertNotIn("ufsroot=userdata", good.split())
+        ramboot = subprocess.run(
+            ["bash", script, "ramboot"], check=False, text=True, capture_output=True
+        )
+        self.assertNotEqual(ramboot.returncode, 0)
+        self.assertIn("no md0/HFS RAM-root backend", ramboot.stderr)
         replaced = subprocess.check_output(
             ["bash", script, "good", "cpus=1"], text=True
         ).split()
